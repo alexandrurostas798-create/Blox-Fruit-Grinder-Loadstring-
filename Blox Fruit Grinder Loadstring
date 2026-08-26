@@ -1,0 +1,75 @@
+-- Load a common UI Library supported by executors (e.g., WindUI or similar framework)
+local success, Library = pcall(function()
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))()
+end)
+
+if not success then
+    warn("Failed to load UI Library!")
+    return
+end
+
+-- Create the Window Menu
+local Window = Library:CreateWindow({
+    Title = "Blox Fruit Grinder [Demo]",
+    Icon = "rbxassetid://6031075931",
+    Author = "User",
+    Folder = "BloxFruitGrinder",
+    Size = UDim2.fromOffset(500, 350),
+    KeySystem = false,
+})
+
+-- Create a Tab
+local Tab = Window:Tab({
+    Title = "Main Farm",
+    Icon = "rbxassetid://6023426915",
+})
+
+-- Feature 1: Auto Farm Level
+Tab:Toggle({
+    Title = "Auto Farm Level",
+    Default = false,
+    Callback = function(State)
+        if State then
+            print("Auto Farm turned ON")
+            -- Put your loop or remote event triggers here
+            -- Example: game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("LoadQuest", "MarineQuest1", 1)
+        else
+            print("Auto Farm turned OFF")
+        end
+    end
+})
+
+-- Feature 2: Auto Stats
+Tab:Toggle({
+    Title = "Auto Stats (Melee)",
+    Default = false,
+    Callback = function(State)
+        if State then
+            task.spawn(function()
+                while State do
+                    -- Calls the game's actual stat upgrade remote
+                    local args = {"AddPoint", "Melee", 3}
+                    game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer(unpack(args))
+                    task.wait(1)
+                end
+            end)
+        end
+    end
+})
+
+-- Feature 3: Auto Haki
+Tab:Toggle({
+    Title = "Auto Haki",
+    Default = false,
+    Callback = function(State)
+        if State then
+            game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("Buso")
+        end
+    end
+})
+
+Library:Notification({
+    Title = "Loaded!",
+    Content = "Blox Fruit Grinder initialized successfully.",
+    Duration = 5
+})
